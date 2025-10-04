@@ -1,24 +1,22 @@
-# **Assignment 2: "Area of Rectangle Calculator"**
+# **Assignment 3: "Creation of a new ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication."**
 **Author:** Faheem Saeed  
 **Student Number:** 18133158  
 **Course:** MECH 524  
 
 ## **README Purpose**
-The purpose of this readme is to indicate the required dependencies, how to copy the codebase, install all dependencies, and compile it, to allow future developers to contribute.
+The purpose of this readme is to indicate the required dependencies, how to copy the codebase, install all dependencies, 
+and compile it, to allow future developers to contribute.
 
 ## **Referenced Material**
-ChatGPT used to understand how to format a README.md using # and * for italicization, bolding, different header classes, and how to put code in a readme using `your code here`.
-Assignment Guidelines.pdf used to understand how to format the readme.
+Refer to referenced material section in header for main.py to see reference of how AI was utilized in this assignment.
 
 ## **Codebase Purpose**
-The purpose of this codebase is to create a simple executable program in python which serves to calculate the area of the two rectangles given doubles for length and width information. It returns a bool variable `0` for if the areas of the rectangle are the same and `1` if not. It has necessary error handling functionality to indicate if a negative value, a 0, or a non floating point variable has been provided as a rectangle parameter and throws an AssertionError. If the variables provided
-are valid, it calculates the area of both rectangles and compares if they are the same. Due to floating point errors as it is difficult to represent a base 10 decimal as a base 2, both areas are compared to determine if they are within a defined relative tolerance. To do this and make the program robust and buildable upon for the future, a class and appropriate methods have been setup, as is common in object oriented programming (OOP).
-
-## **License**
-This work is guarded by the MIT No Attribution License, last updated on May 15, 2020.
-
-## **Change Log**
-- <1.0> Initial codebase release on 2025-09-24. Simple executable program to calculate area of 2 rectangles, determine
+The purpose of this codebase is to calculate the multiplication of 2x2 matrices with objects of a new type called ComplexNumber. 
+To do this, a new class called ComplexNumber was created in the codebase. this class, there are different methods to initialize a new
+type ComplexNumber object, perform addition, multiplication on 2 objects as well as use these previously written methods to do matrix
+multiplication on a 2x2 matrix of ComplexNumber type objects. The code inputs 2 prescribed matrices and 2 self chosen matrices, and
+stores them in a 2D list with type ComplexNumber objects. It calls on the matrix multiplication method to give the result of multiplying
+the 2 sets of matrices with each other, and prints the input matrices as well as the result of the calculation.
 
 ## **Features**
 - Inputted statement in main.py printed in terminal when executable is run, and waits for user
@@ -41,8 +39,8 @@ The math and sys libraries are included in Python, and so they are not considere
 2. Install an IDE like VSCode
 
 3. Clone the repository via bash
-    git clone https://github.com/fahs3/M524-HW2.git 
-    cd M524-HW2  
+    git clone https://github.com/fahs3/M524-HW3.git 
+    cd M524-HW3  
 
 4. Create and activate virtual environment, installing all dependencies:
 
