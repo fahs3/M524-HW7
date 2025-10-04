@@ -11,15 +11,22 @@
 
 # ************************************************************ REFERENCED MATERIAL *********************************************** #
 
-#ChatGPT used for reference on how to use typing notations to indicated expected variable type for classes in Python.
-#ChatGPT used for code review - to see if following PEP 8 coding stylization for Python, and determine differences to judge if acceptable or not.
-#Style followed is not exactly PEP-8, as Professor Christoph allows following own convention as long as consistency is shown.
-#Referenced provided header example to setup header.
+#ChatGPT used for:
+# A.) Code review and catching any errors.
+# B.) To see if following PEP 8 coding stylization for Python, and determine differences to judge if acceptable or not.
+# Style followed is not exactly PEP-8, as Professor Christoph allows following own convention as long as consistency is shown.
+# C.) To understand libraries - such as math.isnan to check if there is a NaN value in the matrix.
+# D.) The general nested for loop structure for matrix multiplication for 2x2 matrices.
+# E.) To understand how @property is used in Python to create a read only method.
+# F.) To understand utilization of raise ValueError
+# G.) To understand how to create an empty matrix of NaN values to initialize the multiply_matrix and literal_matrix.
+# H.) To simplify the ComplexNumber matrix to a list of complex values without using for loops
+# I.) To understand list comprehension to simplify using the get_litmatrix method for all 3 ComplexNumber type matrices to convert
+# them to complex number value 2D lists.
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
 import sys
 import math
-from itertools import product
 
 # pyinstaller==6.0+ (below dependencies for pyinstaller)
     # altgraph==0.17.4
@@ -36,116 +43,100 @@ from itertools import product
 
 # ************************************************************ MAIN CLASS & METHOD DEFINITIONS ************************************** #
 
-# Class: ComplexNumber
-# Arguments: (self)
-# Logic: Constructor __init__ runs automatically when you create an object from the class. The methods described below 
-# are used to take input from the user, store them in instantiated matrices, and then calculate their multiplication and return a result 
-# to the terminal.
-
 class ComplexNumber:
 
-    # Method: __init__
-    # Arguments: self
-    # Returns: nothing
-    # Logic: creates constructor which runs when you make an object from the class
-    # It instantiates an object and sets attributes up in the object for both matrices as 2x2 arrays with NaN for values.
-    # It sets up NaN 2x2 arrays for the summation matrix and the multiplication matrix.
-
-    def __init__(self) -> None:
-        # _ before variable name used to indicate that it is a protected attribute in the object and not to use it.
-        # Initializing the matrices holding the values, and the list for the values passed onto it.
-        self._matrix_1, self._matrix_2, self._multiply_matrix = ([[float('nan') for _ in range(2)] for _ in range(2)] for _ in range(3))
-        self.real_val_list, self.im_val_list = ([float('nan') for _ in range(4)] for _ in range(2))
-
-    # Method: user_input_write(self)
+    # Method: __init__(self, real, im)
     # Arguments: self, real, im
-    # Returns: _complex_num: a complex number with the real and imaginary parts inputted by the user.
-    # Logic: method inside the class which uses input values on the real and imaginary number, and determines the
-    # complex number which is a combination of these numbers and returns it. The im and real are
-    # local variables in the method which are erased once the method is completed - thus preventing access to this value.
+    # Returns: nothing
+    # Logic: constructor method inside the class which uses input values on the real and imaginary number, sets it to attributes in the instance.
+    # Determines the complex number using the real and imaginary values, and sets it to a __complex_num attribute. __ means case mangled in python, will add
+    # the class name before the variable name so cannot call the exact variable name.
+    # There is a check for if a NaN value is passed, and if so it will raise a value eror and exit the program, otherwise the object will be successfully
+    # initialized.
 
-    def user_input_write(self, real, im) -> float:
+    def __init__(self, real, im) -> None:
 
         if math.isnan(real) or math.isnan(im):
             raise ValueError("A NaN value cannot be provided in the input for either im or real numbers.")
             sys.exit(1)
+
+        else:
+            self.__real_num = real
+            self.__im_num = im
+            self.__complex_num = real + im*1j
+
+    # Method: read(self)
+    # Arguments: none
+    # Returns: nothing
+    # Logic: reads the imaginary number and real number attributes inside the object and returns it along with the complex number.
+    
+    @property
+    def read(self):
+        return self.__real_num, self.__im_num, self.__complex_num
+
+    # Method: complex_addition(complex_num1, complex_num2)
+    # Arguments: complex_num1, complex_num2
+    # Returns: ComplexNumber(_real_sum, _im_sum)
+    # Logic: Uses 2 complex number objects and adds them by breaking them down into their real and imaginary parts using the read method
+    # then summing them and creating a new ComplexNumber object with the summations of the real and imaginary values.
+    # @staticmethod decorateor allows you to define an object inside a class in python that doesnt depend on any object - does not need
+    # a self parameter.
+
+    @staticmethod
+    def complex_addition(complex_num1, complex_num2):
+        real_num_list = [complex_num1.read[0], complex_num2.read[0]]
+        im_num_list = [complex_num1.read[1], complex_num2.read[1]]
+        real_sum = sum(real_num_list)
+        im_sum = sum(im_num_list)
+        return ComplexNumber(real_sum, im_sum)
+    
+    # Method: complex_multiplication(complex_num1, complex_num2)
+    # Arguments: complex_num1, complex_num2
+    # Returns: ComplexNumber(multiplied_complex_num_real, multiplied_complex_num_im)
+    # Logic: Uses 2 complex number objects and multiplies them by breaking them down into their real and imaginary parts using the read method
+    # then using the complex number multiplication formula and creating a new ComplexNumber object with the obtained the real and imaginary values of the
+    # multiplied complex number.
+
+    @staticmethod
+    def complex_multiplication(complex_num1, complex_num2):
+        real_num_list = [complex_num1.read[0], complex_num2.read[0]]
+        im_num_list = [complex_num1.read[1], complex_num2.read[1]]
+    
+        multiplied_complex_num_real = (real_num_list[0]*real_num_list[1] 
+                                   - im_num_list[0]*im_num_list[1])
         
-        self._real_num = real #setting up attribute in the object for the real number
-        self._im_num = im #setting up attribute in the object for the imaginary number
-        self._complex_num = real + im*1j #setting the _complex_num to an attribute in the object
-        return self._complex_num
+        multiplied_complex_num_im = (im_num_list[0]*real_num_list[1]
+                                      + real_num_list[0]*im_num_list[1])
+            
+        return ComplexNumber(multiplied_complex_num_real, multiplied_complex_num_im)
     
-    # Method: user_input_read(self)
-    # Arguments: self
-    # Returns: nothing
-    # Logic: method inside the class which is meant to read the real and imaginary values present in the class - in this case since
-    # real and im are local instances of the user_input_write method, they are deleted once the method is complete. To read
-    # the numbers inputted by the user, the self._complex_num attribute in the object can be used.
+    # Method: complexmatrix_multiplication(matrix1, matrix2)
+    # Arguments: matrix1, matrix2
+    # Returns: multiply_matrix
+    # Logic: Uses the prior defined complex_multiplication and complex_addition methods (@staticmethod so can be used without an instance) to multiply
+    # 2 2x2 matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects inside from the matrix multiplication process.
 
-    def user_input_read(self):
-        return self._complex_num.real, self._complex_num.imag
+    @staticmethod
+    def complexmatrix_multiplication(matrix1, matrix2):
+        _matrix_size = len(matrix1)
+        multiply_matrix = [[float('nan') for _ in range(_matrix_size)] for _ in range(_matrix_size)]
+        
+        for i in range(_matrix_size):
+            for j in range(_matrix_size):
+                multiply_matrix[i][j] = ComplexNumber.complex_addition((ComplexNumber.complex_multiplication(matrix1[i][0],matrix2[0][j])),
+                                                                       ComplexNumber.complex_multiplication(matrix1[i][1], matrix2[1][j]))
+        return multiply_matrix
     
-    # Method: matrice_fill(self)
-    # Arguments: self
-    # Returns: nothing
-    # Logic: method inside the class which runs the method user_input_nums for each value in a matrix in order to reduce code duplication.
+    # Method: return_literalmatrix(matrix)
+    # Arguments: matrix
+    # Returns: litmatrix
+    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, use the read getter,
+    # then return the matrix with complex numbers instead of objects for printing in the terminal.
 
-    def matrix_fill(self, matrix, matrix_name: str):
-        row_lg, col_lg = len(matrix), len(matrix[0]) # gives number of rows and columns (Iist lengths)
-
-    # Using product from iterrows, computes all possible iterables from the input for i, j indices
-        for i, j in product(range(row_lg), range(col_lg)):
-            print(f"Entering values for {matrix_name}, row {i}, column {j}:")
-            matrix[i, j] = self.user_input_nums()
-            print(f"The complex number is: {self._complex_num}\n")
-
-    # Method: populate_both_matrices(self)
-    # Arguments: self
-    # Returns: nothing
-    # Logic: method inside the class which utilizes matrice_fill to fill previously initialized matrix 1 and 2.
-
-    def populate_both_matrices(self):
-        self.matrix_fill(self._matrix_1, "matrix_1")
-        self.matrix_fill(self._matrix_2, "matrix_2")
-
-    # Method: complex_addition(self, complex_num1, complex_num2)
-    # Arguments: self, complex_num1, complex_num2
-    # Returns: added_complex_num
-    # Logic: method inside the class which utilizes both 2 complex numbers, sums them, and returns summed complex value.
-
-    def complex_addition(self, complex_num1, complex_num2):
-        _real_num_list = [complex_num1.real, complex_num2.real]
-        _im_num_list = [complex_num1.imag, complex_num2.imag]
-        _added_complex_num = sum(_real_num_list) + sum(_im_num_list)*1j
-        return _added_complex_num
-
-
-    # Method: complex_multiplication(self, complex_num1, complex_num2)
-    # Arguments: self, complex_num1, complex_num2
-    # Returns: multiplied_complex_num
-    # Logic: method which multiplies 2 complex numbers together.
-
-    def complex_multiplication(self, complex_num1, complex_num2):
-        _real_num_list = [complex_num1.real, complex_num2.real]
-        _im_num_list = [complex_num1.imag, complex_num2.imag]
-        _multiplied_complex_num = ((_real_num_list[0]*_real_num_list[1] 
-                                   - _im_num_list[0]*_im_num_list[1]) 
-                                   + (_im_num_list[0]*_real_num_list[1] 
-                                      + _real_num_list[0]*_im_num_list[1]))
-    
-        return _multiplied_complex_num
-    
-    # Method: complex_matrix_multiplication(self)
-    # Arguments: self
-    # Returns: multiplied_complex_matrix
-    # Logic: method which multiplies 2 complex matrices together.
-
-    def complex_matrix_multiplication(self):
-        for i in np.ndindex(self._multiply_matrix.shape):
-            for j in np.ndindex(self._multiply_matrix.shape):
-                self._multiply_matrix[i,j] = self.complex_addition(self.complex_multiplication(self._matrix_1[i,j], self._matrix_2[i,j]), 
-                                                                self.complex_multiplication(self._matrix_1[i,j+1], self._matrix_2[i+1,j]))
-
+    @staticmethod
+    def getlitmatrix(matrix):
+        litmatrix = [[cell.read[2] for cell in row] for row in matrix]
+        return litmatrix
 
 # ************************************************************ MAIN FUNCTION ************************************************** #
 
@@ -154,19 +145,48 @@ class ComplexNumber:
 # Returns: nothing, only shows the parameters on the terminal window.
 
 def main():
-    #Defining initial values to be passed into the instance of the class (matrices provided)
-    real_list_1 = [1, 2, 0, 2]
-    im_list_1 = [1, 0, 0, 5]
+    # Setting up initial matrices based on required examples, then creating ComplexNumber objects with real and imaginary numbers
+    # as inputs.
 
-    real_list_2 = [5, 0, 0, -11.1]
-    im_list_2 = [-5, -2, 4.2, 0]
+    matrix1 = [[ComplexNumber(1,1), 
+                 ComplexNumber(2, 0)],
+                 [ComplexNumber(0,0),
+                  ComplexNumber(2,5)]]
 
-    #Initializing class instance in object
-    complex_matrix_obj = ComplexNumber()
+    matrix2 = [[ComplexNumber(5,-5), 
+                 ComplexNumber(0, -2)],
+                 [ComplexNumber(0,4.2),
+                  ComplexNumber(-11.1,0)]]
+    
+    multiply_matrix_1 = ComplexNumber.complexmatrix_multiplication(matrix1, matrix2)
+    matrix_list_1 = [matrix1, matrix2, multiply_matrix_1]
 
-    complex_matrix_obj.populate_both_matrices()
-    complex_matrix_obj.matrix_addition()
-    print(f"The summed matrix is: {complex_matrix_obj._sum_matrix}")
+    input_litmatrix1, input_litmatrix2, output_litmatrix1 = [ComplexNumber.getlitmatrix(matrix) for matrix in matrix_list_1]
+    
+    print(f"The input matrix 1 provided set is: \n {input_litmatrix1[0]}\n{input_litmatrix1[1]}\n")
+    print(f"The input matrix 2 provided set is: \n {input_litmatrix2[0]}\n{input_litmatrix2[1]}\n")
+    print(f"The multiplication matrix for matrix 1 and 2 is: \n {output_litmatrix1[0]}\n{output_litmatrix1[1]}\n")
+
+    matrix3 = [[ComplexNumber(0,1), 
+                 ComplexNumber(0, 2)],
+                 [ComplexNumber(0,3),
+                  ComplexNumber(1,4)]]
+    
+    matrix4 = [[ComplexNumber(1,0), 
+                 ComplexNumber(2, 0)],
+                 [ComplexNumber(3,0),
+                  ComplexNumber(4,1)]]
+    
+    multiply_matrix_2 = ComplexNumber.complexmatrix_multiplication(matrix3, matrix4)
+
+    matrix_list_2 = [matrix3, matrix4, multiply_matrix_2]
+
+    input_litmatrix3, input_litmatrix4, output_litmatrix2 = [ComplexNumber.getlitmatrix(matrix) for matrix in matrix_list_2]
+
+    
+    print(f"The input matrix 3 provided set is: \n {input_litmatrix3[0]}\n{input_litmatrix3[1]}\n")
+    print(f"The input matrix 4 provided set is: \n {input_litmatrix4[0]}\n{input_litmatrix4[1]}\n")
+    print(f"The multiplication matrix for matrix 3 and 4 is: \n {output_litmatrix2[0]}\n{output_litmatrix2[1]}\n")
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
 
