@@ -68,38 +68,45 @@ class ComplexNumber:
 
     # Method: read(self)
     # Arguments: none
-    # Returns: nothing
-    # Logic: reads the imaginary number and real number attributes inside the object and returns it along with the complex number.
+    # Returns: self.__real_num, self.__im_num
+    # Logic: reads the imaginary number and real number attributes inside the object and returns it.
     
     @property
     def read(self):
         return self.__real_num, self.__im_num
+    
+    # Method: polar_read(self)
+    # Arguments: none
+    # Returns: (_abs_val, _phase_val) -> tuple
+    # Logic: uses the imaginary and real attributes in the object to determine polar coordinates and returns it.
+    # Used single underscore for variable naming to show future dev. that these are local variables only in the method,
+    # and to not expect them to be available outside the method, since they are not stored in the object as attributes.
 
-    # Method: complex_addition(complex_num1, complex_num2)
+    @property
+    def polar_read(self):
+        _abs_val = math.sqrt(math.pow(self.__real_num, 2) + math.pow(self.__im_num, 2))
+        _phase_val = math.atan2(self.__im_num, self.__real_num)
+        return (_abs_val, _phase_val)
+
+    
+    # Methods: __add__(complex_num1, complex_num2), __sub__(complex_num1, complex_num2), __mul__(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
     # Returns: ComplexNumber(_real_sum, _im_sum)
     # Logic: Uses 2 complex number objects and adds them by breaking them down into their real and imaginary parts using the read method
-    # then summing them and creating a new ComplexNumber object with the summations of the real and imaginary values.
-    # @staticmethod decorateor allows you to define an object inside a class in python that doesnt depend on any object - does not need
-    # a self parameter.
+    # then doing addition, substraction, or multiplication based on standard procedures for two complex numbers. Returns a new ComplexNumber object with
+    # the results of the operation done.
 
-    @staticmethod
-    def complex_addition(complex_num1, complex_num2):
-        real_num_list = [complex_num1.read[0], complex_num2.read[0]]
-        im_num_list = [complex_num1.read[1], complex_num2.read[1]]
-        real_sum = sum(real_num_list)
-        im_sum = sum(im_num_list)
+    def __add__(complex_num1, complex_num2):
+        real_sum = complex_num1.read[0] + complex_num2.read[0]
+        im_sum = complex_num1.read[1] + complex_num2.read[1]
         return ComplexNumber(real_sum, im_sum)
     
-    # Method: complex_multiplication(complex_num1, complex_num2)
-    # Arguments: complex_num1, complex_num2
-    # Returns: ComplexNumber(multiplied_complex_num_real, multiplied_complex_num_im)
-    # Logic: Uses 2 complex number objects and multiplies them by breaking them down into their real and imaginary parts using the read method
-    # then using the complex number multiplication formula and creating a new ComplexNumber object with the obtained the real and imaginary values of the
-    # multiplied complex number.
-
-    @staticmethod
-    def complex_multiplication(complex_num1, complex_num2):
+    def __sub__(complex_num1, complex_num2):
+        real_diff = complex_num1.read[0] - complex_num2.read[0]
+        im_diff = complex_num1.read[1] - complex_num2.read[1]
+        return ComplexNumber(real_diff, im_diff)
+    
+    def __mul__(complex_num1, complex_num2):
         real_num_list = [complex_num1.read[0], complex_num2.read[0]]
         im_num_list = [complex_num1.read[1], complex_num2.read[1]]
     
@@ -111,10 +118,20 @@ class ComplexNumber:
             
         return ComplexNumber(multiplied_complex_num_real, multiplied_complex_num_im)
     
+    # Method: __str__(self)
+    # Arguments: self
+    # Returns: ComplexNumber(_real_sum, _im_sum)
+    # Logic: Uses 2 complex number objects and adds them by breaking them down into their real and imaginary parts using the read method
+    # then doing addition, substraction, or multiplication based on standard procedures for two complex numbers. Returns a new ComplexNumber object with
+    # the results of the operation done.
+
+    def __str__(self):
+        return f"{self.__real_num} {'+' if self.__im_num >= 0 else '-'} {abs(self.__im_num)}i"
+    
     # Method: complexmatrix_multiplication(matrix1, matrix2)
     # Arguments: matrix1, matrix2
     # Returns: multiply_matrix
-    # Logic: Uses the prior defined complex_multiplication and complex_addition methods (@staticmethod so can be used without an instance) to multiply
+    # Logic: Uses the prior overloaded operators + and * (@staticmethod so can be used without an instance) to multiply
     # 2 2x2 matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects inside from the matrix multiplication process.
 
     @staticmethod
@@ -124,8 +141,8 @@ class ComplexNumber:
         
         for i in range(_matrix_size):
             for j in range(_matrix_size):
-                multiply_matrix[i][j] = ComplexNumber.complex_addition((ComplexNumber.complex_multiplication(matrix1[i][0],matrix2[0][j])),
-                                                                       ComplexNumber.complex_multiplication(matrix1[i][1], matrix2[1][j]))
+                multiply_matrix[i][j] = (((matrix1[i][0] * matrix2[0][j])) + 
+                                         (matrix1[i][1] * matrix2[1][j]))
         return multiply_matrix
     
     # Method: return_literalmatrix(matrix)
@@ -136,7 +153,7 @@ class ComplexNumber:
 
     @staticmethod
     def getlitmatrix(matrix): 
-        litmatrix = [[f"{cell.read[0]} {'+' if cell.read[1] >= 0 else '-'} {abs(cell.read[1])}i" for cell in row] for row in matrix]
+        litmatrix = [[str(cell) for cell in row] for row in matrix]
         return litmatrix
 
 # ************************************************************ MAIN FUNCTION ************************************************** #
@@ -168,26 +185,10 @@ def main():
     print(f"The input matrix 2 provided set is: \n {input_litmatrix2[0]}\n{input_litmatrix2[1]}\n")
     print(f"The multiplication matrix for matrix 1 and 2 is: \n {output_litmatrix1[0]}\n{output_litmatrix1[1]}\n")
 
-    matrix3 = [[ComplexNumber(0,1), 
-                 ComplexNumber(0, 2)],
-                 [ComplexNumber(0,3),
-                  ComplexNumber(1,4)]]
-    
-    matrix4 = [[ComplexNumber(1,0), 
-                 ComplexNumber(2, 0)],
-                 [ComplexNumber(3,0),
-                  ComplexNumber(4,1)]]
-    
-    multiply_matrix_2 = ComplexNumber.complexmatrix_multiplication(matrix3, matrix4)
-
-    matrix_list_2 = [matrix3, matrix4, multiply_matrix_2]
-
-    input_litmatrix3, input_litmatrix4, output_litmatrix2 = [ComplexNumber.getlitmatrix(matrix) for matrix in matrix_list_2]
-
-    
-    print(f"The input matrix 3 provided set is: \n {input_litmatrix3[0]}\n{input_litmatrix3[1]}\n")
-    print(f"The input matrix 4 provided set is: \n {input_litmatrix4[0]}\n{input_litmatrix4[1]}\n")
-    print(f"The multiplication matrix for matrix 3 and 4 is: \n {output_litmatrix2[0]}\n{output_litmatrix2[1]}\n")
+    complexnum_matrices = [[ComplexNumber(5,-5), 
+                 ComplexNumber(0, -2)],
+                 [ComplexNumber(0,4.2),
+                  ComplexNumber(-11.1,0)]]
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
 
