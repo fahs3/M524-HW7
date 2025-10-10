@@ -67,7 +67,7 @@ class ComplexNumber:
             self.__im_num = im
 
     # Method: read(self)
-    # Arguments: none
+    # Arguments: self
     # Returns: self.__real_num, self.__im_num
     # Logic: reads the imaginary number and real number attributes inside the object and returns it.
     
@@ -76,18 +76,18 @@ class ComplexNumber:
         return self.__real_num, self.__im_num
     
     # Method: polar_read(self)
-    # Arguments: none
+    # Arguments: self
     # Returns: (_abs_val, _phase_val) -> tuple
-    # Logic: uses the imaginary and real attributes in the object to determine polar coordinates and returns it.
+    # Logic: uses the imaginary and real attributes in the object to determine polar coordinates and returns it in a tuple.
     # Used single underscore for variable naming to show future dev. that these are local variables only in the method,
     # and to not expect them to be available outside the method, since they are not stored in the object as attributes.
+    # Rounds the polar coordinates to 3 sig figs.
 
     @property
     def polar_read(self):
         _abs_val = math.sqrt(math.pow(self.__real_num, 2) + math.pow(self.__im_num, 2))
         _phase_val = math.atan2(self.__im_num, self.__real_num)
-        return (_abs_val, _phase_val)
-
+        return (round(_abs_val, 2), round(_phase_val, 2))
     
     # Methods: __add__(complex_num1, complex_num2), __sub__(complex_num1, complex_num2), __mul__(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
@@ -120,14 +120,18 @@ class ComplexNumber:
     
     # Method: __str__(self)
     # Arguments: self
-    # Returns: ComplexNumber(_real_sum, _im_sum)
-    # Logic: Uses 2 complex number objects and adds them by breaking them down into their real and imaginary parts using the read method
-    # then doing addition, substraction, or multiplication based on standard procedures for two complex numbers. Returns a new ComplexNumber object with
-    # the results of the operation done.
+    # Returns: string with complex number presented in a ± bi.
+    # Logic: Gets the read and imaginary attributes of a complex number object and formats them into a string "a ± bi". Uses if else logic to assign operator
+    # based on imaginary number attribute sign. Returns this string.
 
     def __str__(self):
-        return f"{self.__real_num} {'+' if self.__im_num >= 0 else '-'} {abs(self.__im_num)}i"
-    
+        return (
+            "0" if self.__real_num == 0 and self.__im_num == 0 else
+            f"{self.__real_num}" if self.__im_num == 0 else
+            f"{self.__im_num}i" if self.__real_num == 0 else
+            f"{self.__real_num} + {self.__im_num}i" if self.__real_num != 0 and self.__im_num >= 0 else
+            f"{self.__real_num} - {abs(self.__im_num)}i")
+
     # Method: complexmatrix_multiplication(matrix1, matrix2)
     # Arguments: matrix1, matrix2
     # Returns: multiply_matrix
@@ -148,8 +152,8 @@ class ComplexNumber:
     # Method: return_literalmatrix(matrix)
     # Arguments: matrix
     # Returns: litmatrix
-    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, use the read getter,
-    # then return the matrix with complex numbers instead of objects for printing in the terminal.
+    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, use the str() overloaded method,
+    # then return the matrix with complex number strings instead of objects for printing in the terminal.
 
     @staticmethod
     def getlitmatrix(matrix): 
@@ -181,14 +185,24 @@ def main():
 
     input_litmatrix1, input_litmatrix2, output_litmatrix1 = [ComplexNumber.getlitmatrix(matrix) for matrix in matrix_list_1]
     
-    print(f"The input matrix 1 provided set is: \n {input_litmatrix1[0]}\n{input_litmatrix1[1]}\n")
-    print(f"The input matrix 2 provided set is: \n {input_litmatrix2[0]}\n{input_litmatrix2[1]}\n")
+    print(f"The input matrix 1 provided is: \n {input_litmatrix1[0]}\n{input_litmatrix1[1]}\n")
+    print(f"The input matrix 2 provided is: \n {input_litmatrix2[0]}\n{input_litmatrix2[1]}\n")
     print(f"The multiplication matrix for matrix 1 and 2 is: \n {output_litmatrix1[0]}\n{output_litmatrix1[1]}\n")
 
-    complexnum_matrices = [[ComplexNumber(5,-5), 
-                 ComplexNumber(0, -2)],
-                 [ComplexNumber(0,4.2),
-                  ComplexNumber(-11.1,0)]]
+    complexnum_list = [ComplexNumber(3,5), 
+                  ComplexNumber(3,-5),
+                  ComplexNumber(0,5),
+                  ComplexNumber(0,-5),
+                  ComplexNumber(3,0),
+                  ComplexNumber(0,0)]
+
+    print(f"The complex number values in the assignment were outputted as polar coordinates:\n{[cell.polar_read for cell in complexnum_list]}\n")
+    
+    try:
+        print(f"The complex number values in the assignment were outputted as follows using the base str() method:\n{[object.__str__(cell) for cell in complexnum_list]}\n")
+        print(f"The complex number values in the assignment were outputted as strings using the overriden str() method:\n{[str(cell) for cell in complexnum_list]}")
+    except:
+        pass
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
 
