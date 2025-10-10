@@ -53,8 +53,7 @@ class ComplexNumber:
     # Arguments: self, real, im
     # Returns: nothing
     # Logic: constructor method inside the class which uses input values on the real and imaginary number, sets it to attributes in the instance.
-    # Determines the complex number using the real and imaginary values, and sets it to a __complex_num attribute. __ means case mangled in python, will add
-    # the class name before the variable name so cannot call the exact variable name.
+    #  __ means case mangled in python, will add the class name before the variable name so cannot call the exact variable name.
     # There is a check for if a NaN value is passed, and if so it will raise a value eror and exit the program, otherwise the object will be successfully
     # initialized.
 
@@ -62,12 +61,10 @@ class ComplexNumber:
 
         if math.isnan(real) or math.isnan(im):
             raise ValueError("A NaN value cannot be provided in the input for either im or real numbers.")
-            sys.exit(1)
 
         else:
             self.__real_num = real
             self.__im_num = im
-            self.__complex_num = real + im*1j
 
     # Method: read(self)
     # Arguments: none
@@ -76,7 +73,7 @@ class ComplexNumber:
     
     @property
     def read(self):
-        return self.__real_num, self.__im_num, self.__complex_num
+        return self.__real_num, self.__im_num
 
     # Method: complex_addition(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
@@ -138,8 +135,8 @@ class ComplexNumber:
     # then return the matrix with complex numbers instead of objects for printing in the terminal.
 
     @staticmethod
-    def getlitmatrix(matrix):
-        litmatrix = [[cell.read[2] for cell in row] for row in matrix]
+    def getlitmatrix(matrix): 
+        litmatrix = [[f"{cell.read[0]} {'+' if cell.read[1] >= 0 else '-'} {abs(cell.read[1])}i" for cell in row] for row in matrix]
         return litmatrix
 
 # ************************************************************ MAIN FUNCTION ************************************************** #
