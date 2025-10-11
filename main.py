@@ -6,7 +6,11 @@
 # - Student ID: 18133158
 # - File Name: main.py
 
-# - Purpose:
+# - Purpose: Creating a class of the ComplexNumber type, storing methods in it which allow initialization of object,
+# getting of the real and imaginary parts, conversion of the complex number to polar coordinates and getting of them. 
+# Overloads Python operands +, -, and * for working with ComplexNumber type objects. Overloads Python str() for converting 
+# ComplexNumber type objects to string complex number output. Uses operands to do matrix multiplication of 2 2x2 matrices 
+# provided in prior assignment.
 
 # - Description: Main program source code, which uses a class called ComplexNumber. In this class there are different methods to create a new
 # type ComplexNumber object, and perform addition, multiplication on 2 objects as well. This code modifies the previous assignment code
@@ -66,10 +70,10 @@ class ComplexNumber:
     # Method: __init__(self, real, im)
     # Arguments: self, real, im
     # Returns: nothing
-    # Logic: constructor method inside the class which uses input values on the real and imaginary number, sets it to attributes in the instance.
-    #  __ means case mangled in python, will add the class name before the variable name so cannot call the exact variable name.
-    # There is a check for if a NaN value is passed, and if so it will raise a value eror and exit the program, otherwise the object will be successfully
-    # initialized.
+    # Logic: constructor method inside the class which uses input values on the real and imaginary number, 
+    # sets it to attributes in the instance. __ means case mangled in python, will add the class name before the 
+    # variable name so cannot call the exact variable name. There is a check for if a NaN value is passed, and if 
+    # so it will raise a value eror and exit the program, otherwise the object will be successfully initialized.
 
     def __init__(self, real, im) -> None:
 
@@ -105,10 +109,10 @@ class ComplexNumber:
     
     # Methods: __add__(complex_num1, complex_num2)/ __sub__(complex_num1, complex_num2)/ __mul__(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
-    # Returns: ComplexNumber(real_sum, im_sum)/ (real_diff, im_diff)/ (mul_complexnum_real, mul_complexnum_im)
-    # Logic: Uses 2 complex number objects and adds/ substracts/ multiplies them by breaking them down into their real and imaginary parts using the read method
-    # then doing addition, substraction, or multiplication based on standard procedures for two complex numbers. Returns a new ComplexNumber object with
-    # the results of the operation done.
+    # Returns: ComplexNumber(real_sum, im_sum)/ ComplexNumber(real_diff, im_diff)/ ComplexNumber(mul_complexnum_real, mul_complexnum_im)
+    # Logic: Uses 2 complex number objects and adds/ substracts/ multiplies them by breaking them down into their 
+    # real and imaginary parts using the read method then doing addition, substraction, or multiplication based on 
+    # standard procedures for two complex numbers. Returns a new ComplexNumber object with the results of the operation done.
 
     def __add__(complex_num1, complex_num2):
         real_sum = complex_num1.read[0] + complex_num2.read[0]
@@ -135,8 +139,9 @@ class ComplexNumber:
     # Method: __str__(self)
     # Arguments: self
     # Returns: string with complex number presented in a ± bi.
-    # Logic: Gets the read and imaginary attributes of a complex number object and formats them into a string "a ± bi". Uses if else logic to assign operator
-    # based on imaginary number attribute sign. Returns this string.
+    # Logic: Gets the read and imaginary attributes of a complex number object and formats them 
+    # into a string "a ± bi". Uses if else logic to assign operator based on imaginary number 
+    # attribute sign. Returns this string.
 
     def __str__(self):
         return (
@@ -150,7 +155,8 @@ class ComplexNumber:
     # Arguments: matrix1, matrix2
     # Returns: multiply_matrix
     # Logic: Uses the prior overloaded operators + and * (@staticmethod so can be used without an instance) to multiply
-    # 2 2x2 matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects inside from the matrix multiplication process.
+    # 2 2x2 matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects
+    # inside from the matrix multiplication process.
 
     @staticmethod
     def complexmatrix_multiplication(matrix1, matrix2):
@@ -166,8 +172,9 @@ class ComplexNumber:
     # Method: return_literalmatrix(matrix)
     # Arguments: matrix
     # Returns: litmatrix
-    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, 
-    # use the str() overloaded method, then return the matrix with complex number strings instead of objects for printing in the terminal.
+    # Logic: Uses the cell in row and row in matrix python functionality to obtain each 
+    # ComplexNumber type object in the 2D list, use the str() overloaded method, then 
+    # return the matrix with complex number strings instead of objects for printing in the terminal.
 
     @staticmethod
     def getlitmatrix(matrix): 
@@ -210,11 +217,19 @@ def main():
                   ComplexNumber(3,0),
                   ComplexNumber(0,0)]
 
-    print(f"The complex number values in the assignment were outputted as polar coordinates:\n{[cell.polar_read for cell in complexnum_list]}\n")
+    print("The complex number values in the assignment were outputted as polar coordinates:",
+          f"\n{[cell.polar_read for cell in complexnum_list]}\n")
+    
+    print("The first two complex number values in the assignment list were substracted to prove operand implementation:",
+          f"\n{complexnum_list[0]-complexnum_list[1]}\n")
+    
+    complexnum_instance = ComplexNumber(3,5)
     
     try:
-        print(f"The complex number values in the assignment were outputted as follows using the base str() method:\n{[object.__str__(cell) for cell in complexnum_list]}\n")
-        print(f"The complex number values in the assignment were outputted as strings using the overriden str() method:\n{[str(cell) for cell in complexnum_list]}")
+        print("The complex number instance was outputted as follows using the str() base python method:",
+              f"\n{object.__str__(complexnum_instance)}\n")
+        print("The complex number instance was outputted as a string using the overriden str() method:",
+              f"\n{str(complexnum_instance)}")
     except:
         pass
 
