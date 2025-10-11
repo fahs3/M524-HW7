@@ -1,4 +1,6 @@
-# **Assignment 3: "Creation of a new ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication."**
+# **Assignment 4: "Modification of the ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication using overriden 
+# operators & polar coordinates getter"**
+
 **Author:** Faheem Saeed  
 **Student Number:** 18133158  
 **Course:** MECH 524  
@@ -12,14 +14,14 @@ Refer to referenced material section in header for main.py to see reference of h
 
 ## **Codebase Purpose**
 The purpose of this codebase is to calculate the multiplication of 2x2 matrices with objects of a new type called ComplexNumber. 
-To do this, a new class called ComplexNumber was created in the codebase. this class, there are different methods to initialize a new
-type ComplexNumber object, perform addition, multiplication on 2 objects as well as use these previously written methods to do matrix
-multiplication on a 2x2 matrix of ComplexNumber type objects. The code inputs 2 prescribed matrices and 2 self chosen matrices, and
-stores them in a 2D list with type ComplexNumber objects. It calls on the matrix multiplication method to give the result of multiplying
-the 2 sets of matrices with each other, and prints the input matrices as well as the result of the calculation.
+To do this, a new class called ComplexNumber was created in the codebase. This was implemented in the previous assignment. To simplify
+the arithmetic operations in the matrix multiplication method, overloading of operators was used for +, -, and * to change their functionality for ComplexNumber
+type objects. Furthermore, a polar_read was added which allows obtaining the polar coordinates of a ComplexNumber object instance with attributes
+for the imaginary and real values. The str() method has been overloaded to output an "a ± bi" formatted string when it is called as a method of
+an instance which stores the real and imaginary attributes.
 
 ## **Features**
-- Inputted statement in main.py printed in terminal when executable is run, and waits for user
+- Inputted statements in main.py printed in terminal when executable is run, and waits for user to press enter to exit.
 
 ## **Dependencies & Frameworks**
 pyinstaller==6.0+ (below dependencies for pyinstaller)
@@ -31,7 +33,7 @@ pyinstaller==6.0+ (below dependencies for pyinstaller)
     pywin32-ctypes==0.2.3
     setuptools==80.9.0]
 
-The math and sys libraries are included in Python, and so they are not considered as external dependencies.
+The math library is included in Python, and so it is not considered as external dependencies.
 
 ## **Installation**
 1. Install Python 3.1+, pyinstaller releases support Python 3.7 - 3.12
@@ -39,8 +41,8 @@ The math and sys libraries are included in Python, and so they are not considere
 2. Install an IDE like VSCode
 
 3. Clone the repository via bash
-    git clone https://github.com/fahs3/M524-HW3.git 
-    cd M524-HW3  
+    git clone https://github.com/fahs3/M524-HW4.git 
+    cd M524-HW4  
 
 4. Create and activate virtual environment, installing all dependencies:
 

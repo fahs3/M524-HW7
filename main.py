@@ -1,5 +1,6 @@
 # ************************************************************ HEADER ************************************************************ #
-# - Assignment 3: Creation of a new ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication.
+# - Assignment 4: Modification of the ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication using overriden 
+# operators & polar coords. getter
 
 # - Name: Faheem Saeed
 # - Student ID: 18133158
@@ -8,14 +9,20 @@
 # - Purpose:
 
 # - Description: Main program source code, which uses a class called ComplexNumber. In this class there are different methods to create a new
-# type ComplexNumber object, and perform addition, multiplication on 2 objects as well as use these previously written methods to do matrix
-# multiplication on a 2x2 matrix of ComplexNumber type objects. The main() function inputs 2 prescribed matrices and 2 self chosen matrices, and
-# stores them in a 2D list with type ComplexNumber objects. It calls on the matrix multiplication method to give the result of multiplying the 2 sets of matrices
-# with each other, and prints the input matrices as well as the result of the calculation.
+# type ComplexNumber object, and perform addition, multiplication on 2 objects as well. This code modifies the previous assignment code
+# by using the overloading OOP principle to change the functionality of the +, *, and - operands for the ComplexNumber object.
+# These operands are used to do matrix multiplication on a 2x2 matrix of ComplexNumber type objects. 
+# The main() function inputs 2 prescribed matrices in the previous assignment, and stores them in a 2D list with type ComplexNumber objects. 
+# It calls on the matrix multiplication method to give the result of multiplying the matrices with each other, and prints the input matrices
+# as well as the result of the calculation. The str() method has been overloaded to output an "a ± bi" formatted string when it is called as a method of
+# an instance which stores the real and imaginary attributes.
 
 # ************************************************************ REFERENCED MATERIAL *********************************************** #
 
-#ChatGPT used for:
+# This section keeps the references for Assignment 3, and adds onto them. 
+# ChatGPT used for:
+
+# Assignment 3 References:
 # A.) Code review and catching any errors.
 # B.) To see if following PEP 8 coding stylization for Python, and determine differences to judge if acceptable or not.
 # Style followed is not exactly PEP-8, as Professor Christoph allows following own convention as long as consistency is shown.
@@ -27,9 +34,16 @@
 # H.) To simplify the ComplexNumber matrix to a list of complex values without using for loops
 # I.) To understand list comprehension to simplify using the get_litmatrix method for all 3 ComplexNumber type matrices to convert
 # them to complex number value 2D lists.
+# J.) To obtain the methods that need to be overridden for the base operators in Python *, +, -, str().
+
+# # Assignment 4 References:
+# A.) Code review and catching any errors.
+# B.) To understand which base methods needed to be overloaded for +, -, *, str()
+# C.) To check if it was possible to do inline if else for __str__(self).
+# D.) To review the if else arguments required to consider all cases for the __str__(self) overloaded method.
+# E.) To check which method called out for rounding sig figs in Python as round(x, sig figs)
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
-import sys
 import math
 
 # pyinstaller==6.0+ (below dependencies for pyinstaller)
@@ -81,7 +95,7 @@ class ComplexNumber:
     # Logic: uses the imaginary and real attributes in the object to determine polar coordinates and returns it in a tuple.
     # Used single underscore for variable naming to show future dev. that these are local variables only in the method,
     # and to not expect them to be available outside the method, since they are not stored in the object as attributes.
-    # Rounds the polar coordinates to 3 sig figs.
+    # Rounds the polar coordinates to 2 decimal places.
 
     @property
     def polar_read(self):
@@ -89,10 +103,10 @@ class ComplexNumber:
         _phase_val = math.atan2(self.__im_num, self.__real_num)
         return (round(_abs_val, 2), round(_phase_val, 2))
     
-    # Methods: __add__(complex_num1, complex_num2), __sub__(complex_num1, complex_num2), __mul__(complex_num1, complex_num2)
+    # Methods: __add__(complex_num1, complex_num2)/ __sub__(complex_num1, complex_num2)/ __mul__(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
-    # Returns: ComplexNumber(_real_sum, _im_sum)
-    # Logic: Uses 2 complex number objects and adds them by breaking them down into their real and imaginary parts using the read method
+    # Returns: ComplexNumber(real_sum, im_sum)/ (real_diff, im_diff)/ (mul_complexnum_real, mul_complexnum_im)
+    # Logic: Uses 2 complex number objects and adds/ substracts/ multiplies them by breaking them down into their real and imaginary parts using the read method
     # then doing addition, substraction, or multiplication based on standard procedures for two complex numbers. Returns a new ComplexNumber object with
     # the results of the operation done.
 
@@ -110,13 +124,13 @@ class ComplexNumber:
         real_num_list = [complex_num1.read[0], complex_num2.read[0]]
         im_num_list = [complex_num1.read[1], complex_num2.read[1]]
     
-        multiplied_complex_num_real = (real_num_list[0]*real_num_list[1] 
+        mul_complexnum_real = (real_num_list[0]*real_num_list[1] 
                                    - im_num_list[0]*im_num_list[1])
         
-        multiplied_complex_num_im = (im_num_list[0]*real_num_list[1]
+        mul_complexnum_im = (im_num_list[0]*real_num_list[1]
                                       + real_num_list[0]*im_num_list[1])
             
-        return ComplexNumber(multiplied_complex_num_real, multiplied_complex_num_im)
+        return ComplexNumber(mul_complexnum_real, mul_complexnum_im)
     
     # Method: __str__(self)
     # Arguments: self
@@ -152,8 +166,8 @@ class ComplexNumber:
     # Method: return_literalmatrix(matrix)
     # Arguments: matrix
     # Returns: litmatrix
-    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, use the str() overloaded method,
-    # then return the matrix with complex number strings instead of objects for printing in the terminal.
+    # Logic: Uses the cell in row and row in matrix python functionality to obtain each ComplexNumber type object in the 2D list, 
+    # use the str() overloaded method, then return the matrix with complex number strings instead of objects for printing in the terminal.
 
     @staticmethod
     def getlitmatrix(matrix): 
@@ -167,8 +181,8 @@ class ComplexNumber:
 # Returns: nothing, only shows the parameters on the terminal window.
 
 def main():
-    # Setting up initial matrices based on required examples, then creating ComplexNumber objects with real and imaginary numbers
-    # as inputs.
+    # Setting up initial matrices based on the required example in Assignment 3, 
+    # then creating ComplexNumber objects with real and imaginary numbers as inputs.
 
     matrix1 = [[ComplexNumber(1,1), 
                  ComplexNumber(2, 0)],
