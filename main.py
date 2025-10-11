@@ -8,7 +8,7 @@
 
 # - Purpose: Creating a class of the ComplexNumber type, storing methods in it which allow initialization of object,
 # getting of the real and imaginary parts, conversion of the complex number to polar coordinates and getting of them. 
-# Overloads Python operands +, -, and * for working with ComplexNumber type objects. Overloads Python str() for converting 
+# Overloads Python operands +, -, and * for working with ComplexNumber type objects. Overwrites Python str() for converting 
 # ComplexNumber type objects to string complex number output. Uses operands to do matrix multiplication of 2 2x2 matrices 
 # provided in prior assignment.
 
@@ -18,7 +18,7 @@
 # These operands are used to do matrix multiplication on a 2x2 matrix of ComplexNumber type objects. 
 # The main() function inputs 2 prescribed matrices in the previous assignment, and stores them in a 2D list with type ComplexNumber objects. 
 # It calls on the matrix multiplication method to give the result of multiplying the matrices with each other, and prints the input matrices
-# as well as the result of the calculation. The str() method has been overloaded to output an "a ± bi" formatted string when it is called as a method of
+# as well as the result of the calculation. The str() method has been overwritten to output an "a ± bi" formatted string when it is called as a method of
 # an instance which stores the real and imaginary attributes.
 
 # ************************************************************ REFERENCED MATERIAL *********************************************** #
@@ -42,9 +42,9 @@
 
 # # Assignment 4 References:
 # A.) Code review and catching any errors.
-# B.) To understand which base methods needed to be overloaded for +, -, *, str()
+# B.) To understand which base methods needed to be overloaded/ overwritten for +, -, *, str()
 # C.) To check if it was possible to do inline if else for __str__(self).
-# D.) To review the if else arguments required to consider all cases for the __str__(self) overloaded method.
+# D.) To review the if else arguments required to consider all cases for the __str__(self) overwritten method.
 # E.) To check which method called out for rounding sig figs in Python as round(x, sig figs)
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
@@ -173,7 +173,7 @@ class ComplexNumber:
     # Arguments: matrix
     # Returns: litmatrix
     # Logic: Uses the cell in row and row in matrix python functionality to obtain each 
-    # ComplexNumber type object in the 2D list, use the str() overloaded method, then 
+    # ComplexNumber type object in the 2D list, use the str() overwritten method, then 
     # return the matrix with complex number strings instead of objects for printing in the terminal.
 
     @staticmethod
