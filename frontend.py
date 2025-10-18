@@ -26,10 +26,14 @@ class program_UI(backend.debugger_wrapper):
 
     def __init__(self) -> None:
         self.__fetch_size = 0 #defining number of times to fetch
-        pass
+        if sys.gettrace() is not None:
+            print("Debugging Active")
+            self._debug = True
+        else:
+            self._debug = False
 
     def __del__(self):
-        if self.debugger_check():
+        if self._debug is True:
             print(f"UI Object ID {id(self)} deleted.")
 
     def get_code(self, prompt):

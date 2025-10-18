@@ -68,14 +68,13 @@ import functools
 
 class debugger_wrapper:
     def __init__(self) -> None:
+        if sys.gettrace() is not None:
+            print("Debugging Active")
+            self._debug = True
         pass
 
-    def debugger_check(self):
-        if sys.gettrace() is not None:
-            assert print("Debugging Active")
-
     def __del__(self):
-        if self.debugger_check() and __debug__:
+        if self._debug is True:
             print(f"ComplexNumber Object ID {id(self)} deleted.")
 
     def __getattribute__(self, name):
@@ -85,7 +84,7 @@ class debugger_wrapper:
             def safe_methodcall(*args, **kwargs):
                 try:
                     result = attribute(*args, **kwargs)
-                    if sys.gettrace() is not None:
+                    if self._debug is True:
                         assert print(f"{name} ran successfully.")
                     return result
                 except Exception as e:
