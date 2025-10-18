@@ -49,7 +49,8 @@
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
 import math
-
+import sys
+import functools
 # pyinstaller==6.0+ (below dependencies for pyinstaller)
     # altgraph==0.17.4
     # packaging==25.0
@@ -65,7 +66,33 @@ import math
 
 # ************************************************************ MAIN CLASS & METHOD DEFINITIONS ************************************** #
 
-class ComplexNumber:
+class debugger_wrapper:
+    def __init__(self) -> None:
+        pass
+
+    def debugger_check(self):
+        assert print("Debugging Active")
+        return sys.gettrace() is not None
+
+    def __del__(self):
+        if self.debugger_check() and __debug__:
+            print(f"ComplexNumber Object ID {id(self)} deleted.")
+
+    def __getattribute__(self, name):
+        attribute = object.__getattribute__(self, name)
+        if callable(attribute) and not name.startswith("__"):
+            @functools.wraps(attribute)
+            def safe_methodcall(*args, **kwargs):
+                try:
+                    result = attribute(*args, **kwargs)
+                    print(f"{name} ran successfully.")
+                    return result
+                except Exception as e:
+                    print(f"{name} has errors: {str(e)}")
+            return safe_methodcall
+        return attribute
+
+class ComplexNumber(debugger_wrapper):
 
     # Method: __init__(self, real, im)
     # Arguments: self, real, im
@@ -76,7 +103,6 @@ class ComplexNumber:
     # so it will raise a value eror and exit the program, otherwise the object will be successfully initialized.
 
     def __init__(self, real, im) -> None:
-
         if math.isnan(real) or math.isnan(im):
             raise ValueError("A NaN value cannot be provided in the input for either im or real numbers.")
 
@@ -160,14 +186,31 @@ class ComplexNumber:
 
     @staticmethod
     def complexmatrix_multiplication(matrix1, matrix2):
-        _matrix_size = len(matrix1)
-        multiply_matrix = [[float('nan') for _ in range(_matrix_size)] for _ in range(_matrix_size)]
+        _row_matrix1 = len(matrix1)
+        _col_matrix1 = len(matrix1[0])
+        _row_matrix2 = len(matrix2)
+        _col_matrix2 = len(matrix2[0])
+
+        multiply_matrix = [[ComplexNumber(0,0) for _ in range(_col_matrix2)] for _ in range(_row_matrix1)]
         
-        for i in range(_matrix_size):
-            for j in range(_matrix_size):
-                multiply_matrix[i][j] = (((matrix1[i][0] * matrix2[0][j])) + 
-                                         (matrix1[i][1] * matrix2[1][j]))
+        if _col_matrix1 != _row_matrix2:
+            raise ValueError("Matrices dimensions do not allow multiplication, re-enter inputs.")
+        else:
+            for i in range(_row_matrix1):
+                for j in range(_col_matrix2):
+                    for k in range(_col_matrix1):
+                        multiply_matrix[i][j] = multiply_matrix[i][j] + (matrix1[i][k] * matrix2[k][j])
+
         return multiply_matrix
+    
+    @staticmethod
+    def vector_multiplication(v1, v2):
+        v_len = len(v1)
+        v_sum = [[0] for _ in range(v_len)]
+
+        for index in range(0, v_len):
+            v_sum[index][0] = (v1[index][0])*(v2[index][0])
+        return v_sum
     
     # Method: return_literalmatrix(matrix)
     # Arguments: matrix
@@ -180,67 +223,3 @@ class ComplexNumber:
     def getlitmatrix(matrix): 
         litmatrix = [[str(cell) for cell in row] for row in matrix]
         return litmatrix
-
-# ************************************************************ MAIN FUNCTION ************************************************** #
-
-# Function: main()
-# Arguments: none
-# Returns: nothing, only shows the parameters on the terminal window.
-
-def main():
-    # Setting up initial matrices based on the required example in Assignment 3, 
-    # then creating ComplexNumber objects with real and imaginary numbers as inputs.
-
-    matrix1 = [[ComplexNumber(1,1), 
-                 ComplexNumber(2, 0)],
-                 [ComplexNumber(0,0),
-                  ComplexNumber(2,5)]]
-
-    matrix2 = [[ComplexNumber(5,-5), 
-                 ComplexNumber(0, -2)],
-                 [ComplexNumber(0,4.2),
-                  ComplexNumber(-11.1,0)]]
-    
-    multiply_matrix_1 = ComplexNumber.complexmatrix_multiplication(matrix1, matrix2)
-    matrix_list_1 = [matrix1, matrix2, multiply_matrix_1]
-
-    input_litmatrix1, input_litmatrix2, output_litmatrix1 = [ComplexNumber.getlitmatrix(matrix) for matrix in matrix_list_1]
-    
-    print(f"The input matrix 1 provided is: \n {input_litmatrix1[0]}\n{input_litmatrix1[1]}\n")
-    print(f"The input matrix 2 provided is: \n {input_litmatrix2[0]}\n{input_litmatrix2[1]}\n")
-    print(f"The multiplication matrix for matrix 1 and 2 is: \n {output_litmatrix1[0]}\n{output_litmatrix1[1]}\n")
-
-    complexnum_list = [ComplexNumber(3,5), 
-                  ComplexNumber(3,-5),
-                  ComplexNumber(0,5),
-                  ComplexNumber(0,-5),
-                  ComplexNumber(3,0),
-                  ComplexNumber(0,0)]
-
-    print("The complex number values in the assignment were outputted as polar coordinates:",
-          f"\n{[cell.polar_read for cell in complexnum_list]}\n")
-    
-    print("The first two complex number values in the assignment list were substracted to prove operand implementation:",
-          f"\n{complexnum_list[0]-complexnum_list[1]}\n")
-    
-    complexnum_instance = ComplexNumber(3,5)
-    
-    try:
-        print("The complex number instance was outputted as follows using the str() base python method:",
-              f"\n{object.__str__(complexnum_instance)}\n")
-        print("The complex number instance was outputted as a string using the overriden str() method:",
-              f"\n{str(complexnum_instance)}")
-    except:
-        pass
-
-# ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
-
-# Running the main function if this program is directly excecuted.
-if __name__ == "__main__":
-    main()
-
-    #Code for requiring enter to exit to keep terminal window open, as suggested by TA for prior assignment.
-    try:
-            input("\nPress Enter to exit...")
-    except EOFError:
-        pass
