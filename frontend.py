@@ -10,11 +10,10 @@
 
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
-import ast
-import functools
 import sys
 import backend
 import gc
+import ast
 import tracemalloc
 
 # ************************************************************ GLOBAL VARIABLES ************************************************** #
@@ -30,7 +29,7 @@ class program_UI(backend.debugger_wrapper):
         pass
 
     def __del__(self):
-        if self.debugger_check() and __debug__:
+        if self.debugger_check():
             print(f"UI Object ID {id(self)} deleted.")
 
     def get_code(self, prompt):
@@ -46,9 +45,15 @@ class program_UI(backend.debugger_wrapper):
         
     def get_input(self, prompt):
         try:
-            input_val = int(input(prompt).strip().upper())
-            return input_val
-        except:
+            input_val = ast.literal_eval(self.get_code(prompt))
+
+            if isinstance(input_val, (int, float)):
+                return input_val
+            else:
+                print("int or float not entered, try again.")
+                return self.get_input(prompt)
+                
+        except (ValueError, SyntaxError, TypeError):
             print("Valid number not entered, try again.")
             return self.get_input(prompt)
 
@@ -125,8 +130,8 @@ class program_UI(backend.debugger_wrapper):
 
                 for row_i in range(0, mrows):
                         for col_i in range(0, mcols):
-                            real_v = ast.literal_eval(self.get_input(f"{ask} {fetch_i+1}, row {row_i+1}, column {col_i+1} real: "))
-                            im_v = ast.literal_eval(self.get_input(f"{ask} {fetch_i+1}, row {row_i+1}, column {col_i+1} imaginary: "))
+                            real_v = self.get_input(f"{ask} {fetch_i+1}, row {row_i+1}, column {col_i+1} real: ")
+                            im_v = self.get_input(f"{ask} {fetch_i+1}, row {row_i+1}, column {col_i+1} imaginary: ")
                             input_matrix[row_i][col_i] = backend.ComplexNumber(real_v, im_v)
 
                 self.val_list[fetch_i] = input_matrix
@@ -162,7 +167,7 @@ def main():
               (f"output {dict_keys.get(UI_inst._fetch_code)} provided is: ", output_litmatrix)]
 
     for name, matrix in litmatrix_list:
-        print(f"{name}: ")
+        print(f"{name}")
         for rows in matrix:
             print(rows)
 

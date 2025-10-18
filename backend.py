@@ -71,8 +71,8 @@ class debugger_wrapper:
         pass
 
     def debugger_check(self):
-        assert print("Debugging Active")
-        return sys.gettrace() is not None
+        if sys.gettrace() is not None:
+            assert print("Debugging Active")
 
     def __del__(self):
         if self.debugger_check() and __debug__:
@@ -85,7 +85,8 @@ class debugger_wrapper:
             def safe_methodcall(*args, **kwargs):
                 try:
                     result = attribute(*args, **kwargs)
-                    print(f"{name} ran successfully.")
+                    if sys.gettrace() is not None:
+                        assert print(f"{name} ran successfully.")
                     return result
                 except Exception as e:
                     print(f"{name} has errors: {str(e)}")
