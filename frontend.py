@@ -86,14 +86,20 @@ class program_UI(backend.debugger_wrapper):
             self.garbage_collect()
             exit_code = input("Enter Y to confirm exit: ").strip().upper()
             if exit_code == "Y":
-                print("Terminating application.")
-                sys.exit(0)
+                print("Terminating application instance.")
+                return
             else:
                 return self.get_code(prompt)
         elif input_val == "R":
             self.main_UI()
         else:
              return input_val
+        
+    # Method: garbage_collect(self)
+    # Arguments: none
+    # Returns: none
+    # Logic: uses tracemalloc to get memory usage before and after garbage collection.
+    # clears the attributes inside the object pointing to the ComplexNumber objects.
         
     def garbage_collect(self):
         bef_c, bef_peak = tracemalloc.get_traced_memory()
@@ -131,12 +137,12 @@ class program_UI(backend.debugger_wrapper):
             print("Valid number not entered, try again.")
             return self.get_input(prompt)
 
-    # Method: get_input(self, prompt)
-    # Arguments: prompt
-    # Returns: input_val
-    # Logic: wraps get_code(prompt) to convert the string output to a Python literal.
-    # Checks if the input_val is an int or float, if so returns it. Otherwise, 
-    # uses recursion to rerun the get_input(prompt) method again until a valid input is provided.
+    # Method: main_UI(self)
+    # Arguments: none
+    # Returns: none
+    # Logic: prints the options for the user to enter to do different things
+    # then takes them via the get_code wrapper and if it returns, passes on
+    # the self._fetch_code attribute to the self.main_fetch() method.
 
     def main_UI(self):
         print("Choose vector or matrix multiplication\n" \
@@ -229,8 +235,8 @@ class program_UI(backend.debugger_wrapper):
                         polar_matrix[row_i][col_i] = matrix[row_i][col_i].polar_read
                 return polar_matrix
             case _:
-                print("Going back to main menu.")
-                self.main_UI()
+                polar_matrix = []
+                return polar_matrix
 
     # Method: sister_fetch(self, _fetch_code)
     # Arguments: _fetch_code
@@ -300,7 +306,6 @@ def main():
             print(rows)
 
     UI_inst.sister_UI()
-    UI_inst = None
     gc.collect()
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
@@ -311,6 +316,6 @@ if __name__ == "__main__":
 
     #Code for requiring enter to exit to keep terminal window open, as suggested by TA for prior assignment.
     try:
-        main()
+        sys.exit(0)
     except EOFError:
         pass
