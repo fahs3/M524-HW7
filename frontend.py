@@ -101,7 +101,7 @@ class program_UI(backend.debugger_wrapper):
         bef_c, bef_peak = tracemalloc.get_traced_memory()
         print(f"Memory before system exit: {bef_c} bytes; Peak was {bef_peak} bytes.")
         gc.collect() #running garbage collector.
-        aft_c = tracemalloc.get_traced_memory()
+        aft_c, aft_peak = tracemalloc.get_traced_memory()
         print(f"Memory after garbage collection: {aft_c} bytes.")
 
     # Method: get_input(self, prompt)
