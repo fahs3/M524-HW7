@@ -114,7 +114,6 @@ class ComplexNumber(debugger_wrapper):
 
     def __init__(self, real, im) -> None:
         if sys.gettrace() is not None or 'debugpy' in sys.modules:
-            print("Debugging Active")
             self._debug = True
         else:
             self._debug = False
