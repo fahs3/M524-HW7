@@ -40,7 +40,6 @@ import backend
 import gc
 import ast
 import tracemalloc
-import time
 
 # ************************************************************ GLOBAL VARIABLES ************************************************** #
 
