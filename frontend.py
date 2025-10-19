@@ -316,6 +316,6 @@ if __name__ == "__main__":
 
     #Code for requiring enter to exit to keep terminal window open, as suggested by TA for prior assignment.
     try:
-        sys.exit(0)
+        input("\nPress Enter to exit...")
     except EOFError:
         pass
