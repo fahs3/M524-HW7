@@ -12,7 +12,8 @@
 # sister UI runs, and it asks if the user wishes to convert the output to polar form. If inputted yes, does this. Uses various wrappers around 
 # input as defensive programming to check fetch_codes are valid. Uses base class setup in backend.py to inherit the __getattribute__() method 
 # to do try/except on all method calls and output safe runs or errors as error messages. Has other exception handling try/ except blocks to do exception
-# handling.
+# handling. Garbage collection is disabled from automatically running at the start of the main() function, and is only invoked when the user exits the program
+# by entering E.
 
 # ************************************************************ REFERENCED MATERIAL *********************************************** #
 
@@ -85,7 +86,7 @@ class program_UI(backend.debugger_wrapper):
         input_val = input(prompt).strip().upper()
         if input_val == "E":
             self.garbage_collect()
-            exit_code = ("Enter Y to confirm exit: ").strip().upper()
+            exit_code = input("Enter Y to confirm exit: ").strip().upper()
             if exit_code == "Y":
                 print("Terminating application.")
                 sys.exit(0)
@@ -100,8 +101,8 @@ class program_UI(backend.debugger_wrapper):
         bef_c, bef_peak = tracemalloc.get_traced_memory()
         print(f"Memory before system exit: {bef_c} bytes; Peak was {bef_peak} bytes.")
         gc.collect() #running garbage collector.
-        aft_c, aft_peak = tracemalloc.get_traced_memory()
-        print(f"Memory after garbage collection: {aft_c} bytes; Peak was {aft_peak} bytes.")
+        aft_c = tracemalloc.get_traced_memory()
+        print(f"Memory after garbage collection: {aft_c} bytes.")
 
     # Method: get_input(self, prompt)
     # Arguments: prompt
@@ -258,6 +259,8 @@ class program_UI(backend.debugger_wrapper):
 # Depending on the user fetch code entered, will use dict_ops to select which method call in the backend to run
 # matrix or vector multiplication. Stores the input vectors/ matrices and output into a list.
 # prints it using a for loop and a list to smartly print the right terminology in the print statement.
+# returns main() as a recursion to restart the program after the final output is provided, allowing the user to exit
+# using the E code setup which shows the memory usage before and after garbage collection.
 
 def main():
     gc.disable() # turning off automatic garbage collection so that program can show memory usage before and after gc.collect().
@@ -291,6 +294,7 @@ def main():
             print(rows)
 
     UI_inst.sister_UI()
+    return main()
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
 
