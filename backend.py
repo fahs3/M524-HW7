@@ -1,51 +1,29 @@
 # ************************************************************ HEADER ************************************************************ #
-# - Assignment 4: Modification of the ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication using overriden 
-# operators & polar coords. getter
+# - Assignment 5: Making UI for ComplexNumber class and allowing user to enter inputs, handling exceptions, demonstrating garbage collection.
 
 # - Name: Faheem Saeed
 # - Student ID: 18133158
-# - File Name: main.py
+# - File Name: backend.py
 
-# - Purpose: Creating a class of the ComplexNumber type, storing methods in it which allow initialization of object,
-# getting of the real and imaginary parts, conversion of the complex number to polar coordinates and getting of them. 
-# Overloads Python operands +, -, and * for working with ComplexNumber type objects. Overwrites Python str() for converting 
-# ComplexNumber type objects to string complex number output. Uses operands to do matrix multiplication of 2 2x2 matrices 
-# provided in prior assignment.
+# - Purpose: The backend code for the program.
 
-# - Description: Main program source code, which uses a class called ComplexNumber. In this class there are different methods to create a new
-# type ComplexNumber object, and perform addition, multiplication on 2 objects as well. This code modifies the previous assignment code
-# by using the overloading OOP principle to change the functionality of the +, *, and - operands for the ComplexNumber object.
-# These operands are used to do matrix multiplication on a 2x2 matrix of ComplexNumber type objects. 
-# The main() function inputs 2 prescribed matrices in the previous assignment, and stores them in a 2D list with type ComplexNumber objects. 
-# It calls on the matrix multiplication method to give the result of multiplying the matrices with each other, and prints the input matrices
-# as well as the result of the calculation. The str() method has been overwritten to output an "a ± bi" formatted string when it is called as a method of
-# an instance which stores the real and imaginary attributes.
+# - Description: has 2 classes: a debugger_wrapper base class which causes other derived classes to inherit the __getattribute__() method
+# which wraps every method used in a try/ except block for error handling. This method also prints the error and the method name so that if an
+# error occurs, the user understands which method was the culprit. This class also checks if debugging is active using sys.gettrace() and sets a
+# object attribute _debug to True if it is. The __del__() method has an if block which checks if this attribute is True, and only if so
+# prints which objects were deleted in the garbage collection process.
 
 # ************************************************************ REFERENCED MATERIAL *********************************************** #
 
-# This section keeps the references for Assignment 3, and adds onto them. 
 # ChatGPT used for:
-
-# Assignment 3 References:
-# A.) Code review and catching any errors.
-# B.) To see if following PEP 8 coding stylization for Python, and determine differences to judge if acceptable or not.
-# Style followed is not exactly PEP-8, as Professor Christoph allows following own convention as long as consistency is shown.
-# C.) To understand libraries - such as math.isnan to check if there is a NaN value in the matrix.
-# D.) The general nested for loop structure for matrix multiplication for 2x2 matrices.
-# E.) To understand how @property is used in Python to create a read only method.
-# F.) To understand utilization of raise ValueError
-# G.) To understand how to create an empty matrix of NaN values to initialize the multiply_matrix and literal_matrix.
-# H.) To simplify the ComplexNumber matrix to a list of complex values without using for loops
-# I.) To understand list comprehension to simplify using the get_litmatrix method for all 3 ComplexNumber type matrices to convert
-# them to complex number value 2D lists.
-# J.) To obtain the methods that need to be overridden for the base operators in Python *, +, -, str().
-
-# # Assignment 4 References:
-# A.) Code review and catching any errors.
-# B.) To understand which base methods needed to be overloaded/ overwritten for +, -, *, str()
-# C.) To check if it was possible to do inline if else for __str__(self).
-# D.) To review the if else arguments required to consider all cases for the __str__(self) overwritten method.
-# E.) To check which method called out for rounding sig figs in Python as round(x, sig figs)
+# A.) For understanding how to generalize the matrix multiplication code to any matrix size instead of 2x2 in previous assignment.
+# B.) To understand how to implement try/except in all methods using  __getattribute__(). Later on realized that I may have been able
+# to use a decorator, but this works. I used AI to understand how to save the method name run (using the decorator @functools) and print an 
+# error message with its name if it failed along with the error code.
+# C.) To get which Python dunder method is called when an object is deleted by garbage collector __del__().
+# D.) To understand how to check if debugger attached using sys.gettrace().
+# E.) To understand how __getattribute__() works to provide a safe method call, and how to implement the try/except block in it and print
+# statements in it.
 
 # ************************************************************ DEPENDENCIES ****************************************************** #
 import math
@@ -66,16 +44,47 @@ import functools
 
 # ************************************************************ MAIN CLASS & METHOD DEFINITIONS ************************************** #
 
+    # Class: debugger_wrapper
+    # Arguments: none
+    # Logic: A base class used to derive the other classes in backend and frontend from. Contains __getattribute__ method
+    # which is used to wrap every method run in a try except block to print errors if present. If no errors, prints that the method was
+    # run successfully.
+
 class debugger_wrapper:
+
+    # Method: __init__(self)
+    # Arguments: none
+    # Returns: nothing
+    # Logic: uses if statement to check if sys.gettrace() indicates that debugging is present
+    # If it is, prints the debugging active statement and sets the attribute _debug to True.
+
     def __init__(self) -> None:
-        if sys.gettrace() is not None:
+        if sys.gettrace() is not None or 'debugpy' in sys.modules:
             print("Debugging Active")
             self._debug = True
-        pass
+        else:
+            self._debug = False
+
+    # Method: __del__(self)
+    # Arguments: none
+    # Returns: nothing
+    # Logic: destructor method in base class, which checks if the _debug attribute is True.
+    # If it is, prints when the object ID is deleted.
 
     def __del__(self):
         if self._debug is True:
             print(f"ComplexNumber Object ID {id(self)} deleted.")
+
+    # Method: __getattribute__(self, name)
+    # Arguments: none
+    # Returns: attribute
+    # Logic: overrides the default __getattribute__ method to wrap every method call in a try except block.
+    # Python runs __getattribute__ everytime an object.method is called, which allows the __getattribute__
+    # to intercept all attribute access of an object. Checks if the method can be executed (callable) and is not a dunder method. This
+    # avoids running this on non callable attributes like variables stored in the object and on internal python methods like __del__ and __init__.
+    # @functools.wraps is used to store the original methods information like its name, etc.
+    # If the method runs successfully, and debugging is active, it prints that the method ran successfully. If there is an exception,
+    # it prints the error message.
 
     def __getattribute__(self, name):
         attribute = object.__getattribute__(self, name)
@@ -85,7 +94,7 @@ class debugger_wrapper:
                 try:
                     result = attribute(*args, **kwargs)
                     if self._debug is True:
-                        assert print(f"{name} ran successfully.")
+                        print(f"{name} ran successfully.")
                     return result
                 except Exception as e:
                     print(f"{name} has errors: {str(e)}")
@@ -101,8 +110,15 @@ class ComplexNumber(debugger_wrapper):
     # sets it to attributes in the instance. __ means case mangled in python, will add the class name before the 
     # variable name so cannot call the exact variable name. There is a check for if a NaN value is passed, and if 
     # so it will raise a value eror and exit the program, otherwise the object will be successfully initialized.
+    # Initializes debug attribute in the ComplexNumber object based on if the gettrace function shows debugging active.
 
     def __init__(self, real, im) -> None:
+        if sys.gettrace() is not None or 'debugpy' in sys.modules:
+            print("Debugging Active")
+            self._debug = True
+        else:
+            self._debug = False
+            
         if math.isnan(real) or math.isnan(im):
             raise ValueError("A NaN value cannot be provided in the input for either im or real numbers.")
 
@@ -133,11 +149,11 @@ class ComplexNumber(debugger_wrapper):
         _phase_val = math.atan2(self.__im_num, self.__real_num)
         return (round(_abs_val, 2), round(_phase_val, 2))
     
-    # Methods: __add__(complex_num1, complex_num2)/ __sub__(complex_num1, complex_num2)/ __mul__(complex_num1, complex_num2)
+    # Methods: __add__(complex_num1, complex_num2)
     # Arguments: complex_num1, complex_num2
-    # Returns: ComplexNumber(real_sum, im_sum)/ ComplexNumber(real_diff, im_diff)/ ComplexNumber(mul_complexnum_real, mul_complexnum_im)
-    # Logic: Uses 2 complex number objects and adds/ substracts/ multiplies them by breaking them down into their 
-    # real and imaginary parts using the read method then doing addition, substraction, or multiplication based on 
+    # Returns: ComplexNumber(real_sum, im_sum)
+    # Logic: Uses 2 complex number objects and adds them by breaking them down into their 
+    # real and imaginary parts using the read method then doing addition based on 
     # standard procedures for two complex numbers. Returns a new ComplexNumber object with the results of the operation done.
 
     def __add__(complex_num1, complex_num2):
@@ -145,10 +161,24 @@ class ComplexNumber(debugger_wrapper):
         im_sum = complex_num1.read[1] + complex_num2.read[1]
         return ComplexNumber(real_sum, im_sum)
     
+    # Methods: __sub__(complex_num1, complex_num2)
+    # Arguments: complex_num1, complex_num2
+    # Returns: ComplexNumber(real_diff, im_diff)
+    # Logic: Uses 2 complex number objects and substracts them by breaking them down into their 
+    # real and imaginary parts using the read method then doing substraction based on 
+    # standard procedures for two complex numbers. Returns a new ComplexNumber object with the results of the operation done.
+
     def __sub__(complex_num1, complex_num2):
         real_diff = complex_num1.read[0] - complex_num2.read[0]
         im_diff = complex_num1.read[1] - complex_num2.read[1]
         return ComplexNumber(real_diff, im_diff)
+    
+    # Methods: __mul__(complex_num1, complex_num2)
+    # Arguments: complex_num1, complex_num2
+    # Returns: ComplexNumber(mul_complexnum_real, mul_complexnum_im)
+    # Logic: Uses 2 complex number objects and multiplies them by breaking them down into their 
+    # real and imaginary parts using the read method then doing multiplication based on 
+    # standard procedures for two complex numbers. Returns a new ComplexNumber object with the results of the operation done.
     
     def __mul__(complex_num1, complex_num2):
         real_num_list = [complex_num1.read[0], complex_num2.read[0]]
@@ -181,8 +211,8 @@ class ComplexNumber(debugger_wrapper):
     # Arguments: matrix1, matrix2
     # Returns: multiply_matrix
     # Logic: Uses the prior overloaded operators + and * (@staticmethod so can be used without an instance) to multiply
-    # 2 2x2 matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects
-    # inside from the matrix multiplication process.
+    # matrices with the ComplexNumber type and returns the multiply_matrix with new ComplexNumber objects
+    # inside from the matrix multiplication process. Meant to take in symmetric matrices of any size.
 
     @staticmethod
     def complexmatrix_multiplication(matrix1, matrix2):
@@ -203,14 +233,22 @@ class ComplexNumber(debugger_wrapper):
 
         return multiply_matrix
     
+    # Method: vector_multiplication(v1, v2)
+    # Arguments: v1, v2
+    # Returns: v_mult
+    # Logic: Obtains the length of the vector, creates an empty vector to store the element multiplication.
+    # Uses for loop to go through each element of the vector, multiply them, and store them to v_mult. 
+    # ComplexNumber type object in the 2D list, use the str() overwritten method, then 
+    # return the matrix with complex number strings instead of objects for printing in the terminal.
+    
     @staticmethod
     def vector_multiplication(v1, v2):
         v_len = len(v1)
-        v_sum = [[0] for _ in range(v_len)]
+        v_mult = [[0] for _ in range(v_len)]
 
         for index in range(0, v_len):
-            v_sum[index][0] = (v1[index][0])*(v2[index][0])
-        return v_sum
+            v_mult[index][0] = (v1[index][0])*(v2[index][0])
+        return v_mult
     
     # Method: return_literalmatrix(matrix)
     # Arguments: matrix

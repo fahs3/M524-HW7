@@ -1,5 +1,4 @@
-# **Assignment 4: "Modification of the ComplexNumber type, addition, multiplication, and 2x2 matrix multiplication using overriden 
-# operators & polar coordinates getter"**
+# **Assignment 5: Making UI for ComplexNumber class and allowing user to enter inputs, handling exceptions, demonstrating garbage collection.**
 
 **Author:** Faheem Saeed  
 **Student Number:** 18133158  
@@ -10,15 +9,26 @@ The purpose of this readme is to indicate the required dependencies, how to copy
 and compile it, to allow future developers to contribute.
 
 ## **Referenced Material**
-Refer to referenced material section in header for main.py to see reference of how AI was utilized in this assignment.
+Refer to referenced material section in header for backend.py and frontend.py to see reference of how AI was utilized in this assignment.
 
 ## **Codebase Purpose**
-The purpose of this codebase is to calculate the multiplication of 2x2 matrices with objects of a new type called ComplexNumber. 
-To do this, a new class called ComplexNumber was created in the codebase. This was implemented in the previous assignment. To simplify
-the arithmetic operations in the matrix multiplication method, overloading of operators was used for +, -, and * to change their functionality for ComplexNumber
-type objects. Furthermore, a polar_read was added which allows obtaining the polar coordinates of a ComplexNumber object instance with attributes
-for the imaginary and real values. The str() method has been overloaded to output an "a ± bi" formatted string when it is called as a method of
-an instance which stores the real and imaginary attributes.
+The purpose of this codebase was to build on the prior ComplexNumber class produced in the backend.py in Assignment 4. The codebase has a frontend.py which
+calls on the backend.py. frontend.py contains code to produce a terminal UI allowing the user to: exit the program, reset the program, and choose if a vector
+multiplication or matrix multiplication is desired. Based on the choice chosen, input matrices/vectors will be asked from the user along with the matrix/vector
+size. Then, the output will be printed on the screen, and a sister UI will run. This UI will ask if the user wants to output the polar form of the output mutliple.
+If the user enters <Y>, the program will print this by first converting the ComplexNumber method attributes to polar form using the polar_read property method in the 
+ComplexNumber class for each element in the output and then printing it.
+
+The dunder method __get_attribute__() in python has been overridden to now safely run every method called in a try/ except block. Thus, if any method fails, the
+__get_attribute__() method will print the error and the method that failed. If the _debug attribute is set to True, there is an if block which will print the 
+successful running of the method.
+
+The __del__() dunder method has been overridden so that if the garbage collector runs and if the _debug attribute is set to True, it will print which object id was deleted.
+This is overridden in the ComplexNumber and program_UI classes to print that the UI object/ ComplexNumber object is being deleted, to give visibility to what kind of
+object was deleted. The _debug attribute will only be true if a debugger is attached to the code during runtime.
+
+Iterables (if, else and match case) have been used for defensive programming to handle various types of errors in user input. Furthermore, wrappers are used to convert
+inputs to desired value formats for proper program functionality. Recursion is used in methods to ask the user to input values again if they input incorrect values.
 
 ## **Features**
 - Inputted statements in main.py printed in terminal when executable is run, and waits for user to press enter to exit.
@@ -33,7 +43,7 @@ pyinstaller==6.0+ (below dependencies for pyinstaller)
     pywin32-ctypes==0.2.3
     setuptools==80.9.0]
 
-The math library is included in Python, and so it is not considered as external dependencies.
+The math, functools, sys, ast, gc libraries are included in Python, and so they are not considered as external dependencies.
 
 ## **Installation**
 1. Install Python 3.1+, pyinstaller releases support Python 3.7 - 3.12
@@ -41,8 +51,8 @@ The math library is included in Python, and so it is not considered as external 
 2. Install an IDE like VSCode
 
 3. Clone the repository via bash
-    git clone https://github.com/fahs3/M524-HW4.git 
-    cd M524-HW4  
+    git clone https://github.com/fahs3/M524-HW5.git 
+    cd M524-HW5  
 
 4. Create and activate virtual environment, installing all dependencies:
 
