@@ -59,7 +59,6 @@ class program_UI(backend.debugger_wrapper):
     def __init__(self) -> None:
         self.__fetch_size = 0 #defining number of times to fetch
         if sys.gettrace() is not None or 'debugpy' in sys.modules:
-            print("Debugging Active")
             self._debug = True
         else:
             self._debug = False
@@ -99,6 +98,14 @@ class program_UI(backend.debugger_wrapper):
     def garbage_collect(self):
         bef_c, bef_peak = tracemalloc.get_traced_memory()
         print(f"Memory before system exit: {bef_c} bytes; Peak was {bef_peak} bytes.")
+        
+        try:
+            self.val_list = None
+            self.multiply_matrix = None
+            self._fetch_code = None
+        except AttributeError:
+            pass
+
         gc.collect() #running garbage collector.
         aft_c, aft_peak = tracemalloc.get_traced_memory()
         print(f"Memory after garbage collection: {aft_c} bytes.")
@@ -293,7 +300,8 @@ def main():
             print(rows)
 
     UI_inst.sister_UI()
-    return main()
+    UI_inst = None
+    gc.collect()
 
 # ************************************************************ SCRIPT TO RUN MAIN FUNCTION ************************************************** #
 
@@ -303,6 +311,6 @@ if __name__ == "__main__":
 
     #Code for requiring enter to exit to keep terminal window open, as suggested by TA for prior assignment.
     try:
-            input("\nPress Enter to exit...")
+        main()
     except EOFError:
         pass
