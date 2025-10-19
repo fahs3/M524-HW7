@@ -87,6 +87,7 @@ class program_UI(backend.debugger_wrapper):
             exit_code = input("Enter Y to confirm exit: ").strip().upper()
             if exit_code == "Y":
                 print("Terminating application instance.")
+                sys.exit(0)
                 return
             else:
                 return self.get_code(prompt)
@@ -316,6 +317,7 @@ if __name__ == "__main__":
 
     #Code for requiring enter to exit to keep terminal window open, as suggested by TA for prior assignment.
     try:
-        input("\nPress Enter to exit...")
+        UI_inst = program_UI()
+        program_UI.get_code(UI_inst, "\nEnter E to exit: ")
     except EOFError:
         pass
